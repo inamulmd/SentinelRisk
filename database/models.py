@@ -8,7 +8,7 @@ class RawTransaction(Base):
     __tablename__ = "raw_transactions"
 
     id = Column(Integer, primary_key=True, index=True)
-    transaction_id = Column(String, index=True)
+    transaction_id = Column(String, index=True,nullable=False)
     raw_payload = Column(JSON)
     source_file = Column(String)
     ingestion_time = Column(DateTime, server_default=func.now())
@@ -19,11 +19,9 @@ class CleanedTransaction(Base):
     __tablename__ = "cleaned_transactions"
 
     id = Column(Integer, primary_key=True)
-    transaction_id = Column(String, unique=True, index=True)
-    amount = Column(Float)
-    customer_age = Column(Integer)
-    merchant_id = Column(String)
-    transaction_type = Column(String)
+    transaction_id = Column(String, unique=True, index=True, nullable=False)
+    amount = Column(Float, nullable=False)
+    fraud_label = Column(Integer, nullable=False)   # ✅ REQUIRED
     cleaned_time = Column(DateTime, server_default=func.now())
 
 
