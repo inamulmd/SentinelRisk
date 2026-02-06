@@ -80,7 +80,7 @@ from sklearn.model_selection import train_test_split
 
 def split_data(df, test_size=0.2, random_state=42):
     #  DROP rows where label is missing
-    df = df.dropna(subset=["fraud_label"])
+    df = df.dropna(subset=["fraud_label"]) # important hai yeh
 
     X = df.drop(columns=["fraud_label"])
     y = df["fraud_label"].astype(int)
@@ -192,26 +192,25 @@ def run_training():
 
     print(" Training Logistic Regression...")
     log_model = train_logistic(X_train, y_train)
-    log_auc = evaluate_model(log_model, X_val, y_val)
+    log_metrics = evaluate_model(log_model, X_val, y_val)
 
     print(" Training XGBoost...")
     xgb_model = train_xgboost(X_train, y_train)
-    xgb_auc = evaluate_model(xgb_model, X_val, y_val)
+    xgb_metrics = evaluate_model(xgb_model, X_val, y_val)
 
-    print(f"Logistic AUC: {log_auc:.4f}")
-    print(f"XGBoost  AUC: {xgb_auc:.4f}")
-
+    print(f"Logistic AUC: {log_metrics['roc_auc']:.4f}")
+    print(f"XGBoost  AUC: {xgb_metrics['roc_auc']:.4f}")
     #  Collect results properly
     results = {
-        "logistic": {
-            "model": log_model,
-            "roc_auc": log_auc
-        },
-        "xgboost": {
-            "model": xgb_model,
-            "roc_auc": xgb_auc
-        }
+    "logistic": {
+        "model": log_model,
+        "roc_auc": log_metrics["roc_auc"]
+    },
+    "xgboost": {
+        "model": xgb_model,
+        "roc_auc": xgb_metrics["roc_auc"]
     }
+  }
 
     best_name, best_result = select_best_model(results)
 
