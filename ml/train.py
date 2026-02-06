@@ -28,44 +28,58 @@ from config import MODEL_REGISTRY_PATH
 # -------------------------
 # 1️ Load feature data
 # -------------------------
-def load_feature_data(limit=MAX_ROWS):
-    """
-    Load features from feature_store_transactions table
-    """
-    session = SessionLocal()
+# def load_feature_data(limit=MAX_ROWS):
+#     """
+#     Load features from feature_store_transactions table
+#     """
+#     session = SessionLocal()
 
-    query = text("""
-        SELECT
-            amount_log,
-            is_cash_out,
-            is_transfer,
-            balance_delta_orig,
-            balance_delta_dest,
-            transaction_type_encoded,
-            fraud_label
-        FROM feature_store_transactions
-        WHERE feature_version = :feature_version
-        LIMIT :limit
-    """)
+#     query = text("""
+#         SELECT
+#             amount_log,
+#             is_cash_out,
+#             is_transfer,
+#             balance_delta_orig,
+#             balance_delta_dest,
+#             transaction_type_encoded,
+#             fraud_label
+#         FROM feature_store_transactions
+#         WHERE feature_version = :feature_version
+#         LIMIT :limit
+#     """)
 
-    df = pd.read_sql(
-        query,
-        session.bind,
-        params={
-            "feature_version": FEATURE_VERSION,
-            "limit": limit
-        }
-    )
+#     df = pd.read_sql(
+#         query,
+#         session.bind,
+#         params={
+#             "feature_version": FEATURE_VERSION,
+#             "limit": limit
+#         }
+#     )
 
-    session.close()
+#     session.close()
 
-    print(f" Loaded {len(df)} feature rows")
-    return df
+#     print(f" Loaded {len(df)} feature rows")
+#     return df
 
 
-# -------------------------
+DATA_PATH = "data/features/feature.csv"
+MODEL_REGISTRY_PATH = "model_registry"
+
+
+
+# 1️ Load feature data
+
+def load_feature_data():
+    df = pd.read_csv(DATA_PATH)
+
+    X = df.drop(columns=["fraud_label"])
+    y = df["fraud_label"]
+
+    return X, y
+
+
 # 2️ Split data
-# -------------------------
 def split_data(df, test_size=0.2, random_state=42):
     X = df.drop(columns=["fraud_label"])
     y = df["fraud_label"]
@@ -169,19 +183,23 @@ def register_model_metadata(model_name, metrics):
     print(" Model metadata registered")
 
 
+def run_training():
+    print("🚀 Loading data...")
+    X, y = load_feature_data()
 
-if __name__ == "__main__":
-    df = load_feature_data()
+    print("✂ Splitting data...")
+    X_train, X_val, y_train, y_val = split_data(X, y)
 
-    X_train, X_val, y_train, y_val = split_data(df)
+    print("🤖 Training Logistic Regression...")
+    log_model = train_logistic(X_train, y_train)
+    log_auc = evaluate_model(log_model, X_val, y_val)
 
-    results = {}
-
-    lr_model = train_logistic(X_train, y_train)
-    results["logistic"] = evaluate_model(lr_model, X_val, y_val)
-
+    print("🌲 Training XGBoost...")
     xgb_model = train_xgboost(X_train, y_train)
-    results["xgboost"] = evaluate_model(xgb_model, X_val, y_val)
+    xgb_auc = evaluate_model(xgb_model, X_val, y_val)
+
+    print(f"Logistic AUC: {log_auc:.4f}")
+    print(f"XGBoost  AUC: {xgb_auc:.4f}")
 
     best_name, best_result = select_best_model(results)
 
@@ -193,3 +211,11 @@ if __name__ == "__main__":
 
     register_model_metadata(best_name, {"roc_auc": best_result["roc_auc"]})
 
+
+
+
+
+if __name__ == "__main__":
+     run_training()
+
+    
