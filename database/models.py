@@ -19,10 +19,24 @@ class CleanedTransaction(Base):
     __tablename__ = "cleaned_transactions"
 
     id = Column(Integer, primary_key=True)
-    transaction_id = Column(String, unique=True, index=True, nullable=False)
-    amount = Column(Float, nullable=False)
-    fraud_label = Column(Integer, nullable=False)   # ✅ REQUIRED
+    transaction_id = Column(String, unique=True, index=True)
+
+    amount = Column(Float)
+    transaction_type = Column(String)
+
+    name_orig = Column(String)
+    name_dest = Column(String)
+
+    oldbalance_org = Column(Float)
+    newbalance_org = Column(Float)
+    oldbalance_dest = Column(Float)
+    newbalance_dest = Column(Float)
+
+    fraud_label = Column(Integer)
+
     cleaned_time = Column(DateTime, server_default=func.now())
+
+
 
 
 class FeatureStoreTransaction(Base):
@@ -30,9 +44,19 @@ class FeatureStoreTransaction(Base):
 
     id = Column(Integer, primary_key=True)
     transaction_id = Column(String, index=True)
+
     amount_log = Column(Float)
-    high_risk_merchant = Column(Integer)
-    age_bucket = Column(String)
+
+    is_cash_out = Column(Integer)
+    is_transfer = Column(Integer)
+
+    balance_delta_orig = Column(Float)
+    balance_delta_dest = Column(Float)
+
+    transaction_type_encoded = Column(Integer)
+
+    fraud_label = Column(Integer)
+
     feature_version = Column(String)
     created_at = Column(DateTime, server_default=func.now())
 
