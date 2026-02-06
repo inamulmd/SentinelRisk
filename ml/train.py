@@ -76,19 +76,23 @@ def load_feature_data():
 
 
 # 2️ Split data
+from sklearn.model_selection import train_test_split
+
 def split_data(df, test_size=0.2, random_state=42):
+    #  DROP rows where label is missing
+    df = df.dropna(subset=["fraud_label"])
+
     X = df.drop(columns=["fraud_label"])
-    y = df["fraud_label"]
+    y = df["fraud_label"].astype(int)
 
     X_train, X_val, y_train, y_val = train_test_split(
         X,
         y,
         test_size=test_size,
         random_state=random_state,
-        stratify=y  
+        stratify=y   # ✅ now SAFE
     )
 
-    print(" Data split completed")
     return X_train, X_val, y_train, y_val
 
 
@@ -180,17 +184,17 @@ def register_model_metadata(model_name, metrics):
 
 
 def run_training():
-    print("🚀 Loading data...")
+    print(" Loading data...")
     df = load_feature_data()   #  DataFrame only
 
     print("✂ Splitting data...")
     X_train, X_val, y_train, y_val = split_data(df)
 
-    print("🤖 Training Logistic Regression...")
+    print(" Training Logistic Regression...")
     log_model = train_logistic(X_train, y_train)
     log_auc = evaluate_model(log_model, X_val, y_val)
 
-    print("🌲 Training XGBoost...")
+    print(" Training XGBoost...")
     xgb_model = train_xgboost(X_train, y_train)
     xgb_auc = evaluate_model(xgb_model, X_val, y_val)
 
