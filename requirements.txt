@@ -1,1 +1,7 @@
-pd
+pandas
+numpy
+scikit-learn
+xgboost
+sqlalchemy
+psycopg2-binary
+joblib
