@@ -28,7 +28,39 @@ from config import MODEL_REGISTRY_PATH
 # -------------------------
 # 1️ Load feature data
 # -------------------------
-#
+# def load_feature_data(limit=MAX_ROWS):
+#     """
+#     Load features from feature_store_transactions table
+#     """
+#     session = SessionLocal()
+
+#     query = text("""
+#         SELECT
+#             amount_log,
+#             is_cash_out,
+#             is_transfer,
+#             balance_delta_orig,
+#             balance_delta_dest,
+#             transaction_type_encoded,
+#             fraud_label
+#         FROM feature_store_transactions
+#         WHERE feature_version = :feature_version
+#         LIMIT :limit
+#     """)
+
+#     df = pd.read_sql(
+#         query,
+#         session.bind,
+#         params={
+#             "feature_version": FEATURE_VERSION,
+#             "limit": limit
+#         }
+#     )
+
+#     session.close()
+
+#     print(f" Loaded {len(df)} feature rows")
+#     return df
 
 
 DATA_PATH = "data/features/feature.csv"
@@ -40,11 +72,7 @@ MODEL_REGISTRY_PATH = "model_registry"
 
 def load_feature_data():
     df = pd.read_csv(DATA_PATH)
-
-    X = df.drop(columns=["fraud_label"])
-    y = df["fraud_label"]
-
-    return X, y
+    return df
 
 
 # 2️ Split data
@@ -153,10 +181,10 @@ def register_model_metadata(model_name, metrics):
 
 def run_training():
     print("🚀 Loading data...")
-    X, y = load_feature_data()
+    df = load_feature_data()   #  DataFrame only
 
     print("✂ Splitting data...")
-    X_train, X_val, y_train, y_val = split_data(X, y)
+    X_train, X_val, y_train, y_val = split_data(df)
 
     print("🤖 Training Logistic Regression...")
     log_model = train_logistic(X_train, y_train)
@@ -169,6 +197,18 @@ def run_training():
     print(f"Logistic AUC: {log_auc:.4f}")
     print(f"XGBoost  AUC: {xgb_auc:.4f}")
 
+    #  Collect results properly
+    results = {
+        "logistic": {
+            "model": log_model,
+            "roc_auc": log_auc
+        },
+        "xgboost": {
+            "model": xgb_model,
+            "roc_auc": xgb_auc
+        }
+    }
+
     best_name, best_result = select_best_model(results)
 
     save_model_artifacts(
@@ -177,7 +217,11 @@ def run_training():
         {"roc_auc": best_result["roc_auc"]}
     )
 
-    register_model_metadata(best_name, {"roc_auc": best_result["roc_auc"]})
+    register_model_metadata(
+        best_name,
+        {"roc_auc": best_result["roc_auc"]}
+    )
+
 
 
 
