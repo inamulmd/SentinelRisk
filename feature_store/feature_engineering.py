@@ -2,15 +2,15 @@ import math
 from database.session import SessionLocal
 from database.models import CleanedTransaction, FeatureStoreTransaction
 
-BATCH_SIZE = 5000
+BATCH_SIZE = 1000
 from config import FEATURE_VERSION
 
 
 
 def build_feature_store(max_rows=1_000_000):
     session = SessionLocal()
-    offset = 0
-    total_inserted = 0
+    offset =session.query(FeatureStoreTransaction).count()
+    total_inserted = offset
 
     try:
         while total_inserted < max_rows:
@@ -58,6 +58,10 @@ def build_feature_store(max_rows=1_000_000):
 
             session.bulk_save_objects(features)
             session.commit()
+
+            session.expunge_all()   # free ORM memory
+            session.close()         # close DB connection
+            session = SessionLocal()  # reopen fresh connection
 
             total_inserted += len(features)
             offset += BATCH_SIZE

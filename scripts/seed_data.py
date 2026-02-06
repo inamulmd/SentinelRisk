@@ -31,7 +31,8 @@ FEATURE_VERSION = "v1"
 
 if __name__ == "__main__":
     #seed_raw_transactions()
-    clean_raw_transactions()
+    #clean_raw_transactions()
+    build_feature_store(max_rows=1_000_000)
     
 
 
