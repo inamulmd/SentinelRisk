@@ -77,11 +77,17 @@ class ModelRegistry(Base):
     __tablename__ = "model_registry"
 
     id = Column(Integer, primary_key=True)
-    model_version = Column(String, unique=True)
-    model_path = Column(String)
-    training_data_version = Column(String)
-    auc_score = Column(Float)
-    status = Column(String)  # staging / production / archived
+
+    model_name = Column(String, nullable=False)
+    model_version = Column(String, nullable=False, unique=True)
+
+    model_path = Column(String, nullable=False)
+    feature_version = Column(String, nullable=False)
+
+    roc_auc = Column(Float, nullable=False)
+
+    status = Column(String, nullable=False)  # staging / production / archived
+
     created_at = Column(DateTime, server_default=func.now())
 
 

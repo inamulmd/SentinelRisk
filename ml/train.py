@@ -13,6 +13,7 @@ from sklearn.metrics import roc_auc_score, classification_report
 import xgboost as xgb
 
 from database.session import SessionLocal
+from database.models import CleanedTransaction, FeatureStoreTransaction,ModelRegistry
 
 
 # -------------------------
@@ -171,14 +172,26 @@ def save_model_artifacts(model_name, model, metrics):
 
 
 def register_model_metadata(model_name, metrics):
-    metadata = {
-        "model_name": model_name,
-        "feature_version": FEATURE_VERSION,
-        "metrics": metrics
-    }
+  
+    session = SessionLocal()
+
+    record = ModelRegistry(
+        model_name=model_name,
+        model_version="v1",
+        model_path=f"model_registry/{model_name}",
+        feature_version=FEATURE_VERSION,
+        roc_auc=metrics["roc_auc"],
+        status="production"
+    )
+
+    session.add(record)
+    session.commit()
+    session.close()
+
+    print("✅ Model metadata registered in DB")
 
     with open(f"{MODEL_REGISTRY_PATH}/latest_model.json", "w") as f:
-        json.dump(metadata, f, indent=2)
+        json.dump(record, f, indent=2)
 
     print(" Model metadata registered")
 
