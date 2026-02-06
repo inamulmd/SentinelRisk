@@ -28,39 +28,7 @@ from config import MODEL_REGISTRY_PATH
 # -------------------------
 # 1️ Load feature data
 # -------------------------
-# def load_feature_data(limit=MAX_ROWS):
-#     """
-#     Load features from feature_store_transactions table
-#     """
-#     session = SessionLocal()
-
-#     query = text("""
-#         SELECT
-#             amount_log,
-#             is_cash_out,
-#             is_transfer,
-#             balance_delta_orig,
-#             balance_delta_dest,
-#             transaction_type_encoded,
-#             fraud_label
-#         FROM feature_store_transactions
-#         WHERE feature_version = :feature_version
-#         LIMIT :limit
-#     """)
-
-#     df = pd.read_sql(
-#         query,
-#         session.bind,
-#         params={
-#             "feature_version": FEATURE_VERSION,
-#             "limit": limit
-#         }
-#     )
-
-#     session.close()
-
-#     print(f" Loaded {len(df)} feature rows")
-#     return df
+#
 
 
 DATA_PATH = "data/features/feature.csv"
