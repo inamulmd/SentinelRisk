@@ -5,3 +5,28 @@ __pycache__/
 
 data/raw/
 *.csv
+
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual env
+venv/
+.env
+
+# ML artifacts
+model_registry/
+*.pkl
+*.joblib
+*.pt
+*.h5
+
+# Data files
+*.csv
+data/
+
+# Jupyter
+.ipynb_checkpoints/
