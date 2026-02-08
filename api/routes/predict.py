@@ -7,6 +7,9 @@ from api.services.otp_service import create_otp
 from ml.inference import predict
 import uuid
 from database.session import SessionLocal
+import os
+SMTP_USER = os.getenv("SMTP_USER")
+
 
 
 router = APIRouter(prefix="/predict", tags=["Prediction"])
@@ -33,6 +36,7 @@ class PredictionResponse(BaseModel):
     risk_level: str
     model_version: str
     feature_version: str
+    user_email: Optional[str] = None
 
 
 # -------- API Endpoint --------
@@ -40,7 +44,7 @@ class PredictionResponse(BaseModel):
 @router.post("/", response_model=PredictionResponse)
 async def run_prediction(payload: PredictionRequest):
     try:
-        result = predict(payload.model_dump())
+        result = predict(payload.model_dump(exclude={"user_email"}))
         risk = result["risk_level"]
 
         # Default response
@@ -50,6 +54,7 @@ async def run_prediction(payload: PredictionRequest):
             "risk_level": risk,
             "model_version": result["model_version"],
             "feature_version": result["feature_version"],
+            "user_email": SMTP_USER,
         }
 
         # ---------- DECISION LOGIC ----------

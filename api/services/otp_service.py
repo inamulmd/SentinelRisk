@@ -1,8 +1,12 @@
 import random
 import logging
+import os
 from datetime import datetime, timedelta
 from sqlalchemy.orm import Session
 from database.models import OTPChallenge
+from api.services.email_service import send_otp_email
+SMTP_USER = os.getenv("SMTP_USER")
+
 
 logger = logging.getLogger(__name__)
 
@@ -30,6 +34,8 @@ def create_otp(transaction_id: str, db: Session) -> None:
     except Exception:
         db.rollback()
         raise
+
+    send_otp_email(SMTP_USER, otp)
 
     logger.info(f"OTP generated for transaction {transaction_id}")
 
