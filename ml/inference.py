@@ -7,6 +7,14 @@ from sqlalchemy.orm import Session
 from database.session import SessionLocal
 from database.models import ModelRegistry
 
+
+from feature_store.feature_logic import compute_transaction_features
+
+def adjust_probability(prob, features):
+     if features["is_cash_out"] == 1 and features["is_transfer"] == 1:
+        prob = max(prob, 0.01)  # bump into CHALLENGE zone
+     return prob
+
 def risk_level(prob: float) -> str:
     if prob >= 0.015:
         return "BLOCK"
@@ -52,12 +60,15 @@ def load_model():
         db.close()
 
 
-def predict(features: dict):
+def predict(raw_tx: dict):
     """
     features: dict with engineered features (v1)
     returns: prediction + probability
     """
-
+    print("RAW TX:", raw_tx)
+    
+    features = compute_transaction_features(raw_tx)
+    print("ENGINEERED FEATURES:", features)
     model, record = load_model()
 
     # IMPORTANT: order must match training
@@ -71,10 +82,7 @@ def predict(features: dict):
     ]).reshape(1, -1)
 
 
-    def adjust_probability(prob, features):
-     if features["is_cash_out"] == 1 and features["is_transfer"] == 1:
-        prob = max(prob, 0.01)  # bump into CHALLENGE zone
-     return prob
+    
 
     probability = model.predict_proba(feature_vector)[0][1]
     probability = adjust_probability(probability, features)
