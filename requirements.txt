@@ -5,3 +5,12 @@ xgboost
 sqlalchemy
 psycopg2-binary
 joblib
+
+fastapi
+uvicorn
+pydantic
+python-dotenv
+python-multipart
+
+httpx
+alembic

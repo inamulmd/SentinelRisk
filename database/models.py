@@ -1,6 +1,7 @@
-from sqlalchemy import Column, Integer, String, Float, DateTime, JSON
+from sqlalchemy import Column, Integer, String, Float, DateTime, JSON,Boolean
 from sqlalchemy.sql import func
 from .session import Base
+import math
 
 
 
@@ -89,5 +90,19 @@ class ModelRegistry(Base):
     status = Column(String, nullable=False)  # staging / production / archived
 
     created_at = Column(DateTime, server_default=func.now())
+
+
+
+class OTPChallenge(Base):
+    __tablename__ = "otp_challenges"
+
+    id = Column(Integer, primary_key=True)
+    transaction_id = Column(String, index=True)
+    otp_code = Column(String)
+    expires_at = Column(DateTime)
+    verified = Column(Boolean, default=False)
+    created_at = Column(DateTime, server_default=func.now())
+
+
 
 

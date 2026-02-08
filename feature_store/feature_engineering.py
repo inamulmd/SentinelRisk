@@ -66,13 +66,13 @@ def build_feature_store(max_rows=1_000_000):
             total_inserted += len(features)
             offset += BATCH_SIZE
 
-            print(f"✅ Features built for {total_inserted} rows...")
+            print(f" Features built for {total_inserted} rows...")
 
-        print("🎉 Feature store build completed")
+        print(" Feature store build completed")
 
     except Exception as e:
         session.rollback()
-        print("❌ Feature store failed:", e)
+        print(" Feature store failed:", e)
 
     finally:
         session.close()

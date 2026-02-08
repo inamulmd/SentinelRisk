@@ -200,7 +200,7 @@ def run_training():
     print(" Loading data...")
     df = load_feature_data()   #  DataFrame only
 
-    print("✂ Splitting data...")
+    print(" Splitting data...")
     X_train, X_val, y_train, y_val = split_data(df)
 
     print(" Training Logistic Regression...")

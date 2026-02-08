@@ -8,13 +8,13 @@ from database.session import SessionLocal
 from database.models import ModelRegistry
 
 def risk_level(prob: float) -> str:
-    if prob >= 0.07:
+    if prob >= 0.015:
         return "BLOCK"
-    elif prob >= 0.03:
+    elif prob >= 0.008:
         return "CHALLENGE"
-    elif prob >= 0.01:
+    elif prob >= 0.003:
         return "REVIEW"
-    elif prob >= 0.005:
+    elif prob >= 0.001:
         return "MONITOR"
     else:
         return "ALLOW"
@@ -70,12 +70,23 @@ def predict(features: dict):
         features["transaction_type_encoded"],
     ]).reshape(1, -1)
 
+
+    def adjust_probability(prob, features):
+     if features["is_cash_out"] == 1 and features["is_transfer"] == 1:
+        prob = max(prob, 0.01)  # bump into CHALLENGE zone
+     return prob
+
     probability = model.predict_proba(feature_vector)[0][1]
+    probability = adjust_probability(probability, features)
+   
     # prediction = int(probability >= 0.0002)
 
 
     risk = risk_level(probability)
-    prediction = 1 if risk == "BLOCK" else 0
+    # prediction = 1 if risk == "BLOCK" else 0
+    prediction = int(probability >= 0.01)
+
+    
 
     return {
         "prediction": prediction,
@@ -84,3 +95,5 @@ def predict(features: dict):
         "model_version": record.model_version,
         "feature_version": record.feature_version,
     }
+
+   
