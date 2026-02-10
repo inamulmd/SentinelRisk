@@ -126,20 +126,44 @@ function TransactionPage() {
       placeholder="Email (required if OTP is triggered)"
        onChange={(e) => setEmail(e.target.value)}
     />
-    <button
+      <button
       type="submit"
-      className="w-full bg-blue-600 hover:bg-blue-500 
-                 text-white font-medium py-2 rounded-lg transition"
+      disabled={loading}
+      className={`w-full flex items-center justify-center gap-2 
+        ${loading ? "bg-blue-400 cursor-not-allowed" : "bg-blue-600 hover:bg-blue-500"}
+        text-white font-medium py-2 rounded-lg transition`}
     >
-      Submit Transaction
-    </button>
+      {loading ? (
+        <>
+          <Spinner />
+          Processing transaction...
+        </>
+      ) : (
+        "Submit Transaction"
+      )}
+       </button>
   </form>
+
+   {loading && (
+  <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
+    <div className="bg-[#0b1220] p-6 rounded-xl border border-slate-700 
+                    flex flex-col items-center gap-4">
+      <Spinner />
+      <p className="text-slate-200 text-sm">
+        Analyzing transaction risk…
+      </p>
+    </div>
+  </div>
+)}
 </div>
 
     
 
   );
 }
+
+
+
 
 function Input({ name, placeholder, onChange }) {
   return (
@@ -152,6 +176,13 @@ function Input({ name, placeholder, onChange }) {
                  rounded-lg px-3 py-2
                  focus:outline-none focus:ring-2 focus:ring-blue-500"
     />
+  );
+}
+
+function Spinner() {
+  return (
+    <div className="w-5 h-5 border-2 border-white border-t-transparent 
+                    rounded-full animate-spin" />
   );
 }
 
