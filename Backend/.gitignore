@@ -18,11 +18,14 @@ venv/
 .env
 
 # ML artifacts
-model_registry/
-*.pkl
-*.joblib
-*.pt
-*.h5
+# Ignore everything in model_registry
+model_registry/*
+
+# But keep the production model
+!model_registry/
+!model_registry/xgboost/
+!model_registry/xgboost/model.pkl
+
 
 # Data files
 *.csv
