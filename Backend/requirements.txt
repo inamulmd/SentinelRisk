@@ -9,7 +9,6 @@ gunicorn==21.2.0
 pydantic==2.6.4
 pydantic_core==2.16.3
 typing-inspection==0.4.2
-typing_extensions==4.11.0
 
 python-dotenv==1.0.1
 
