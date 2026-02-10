@@ -9,6 +9,7 @@ import uuid
 from database.session import SessionLocal
 import os
 SMTP_USER = os.getenv("SMTP_USER")
+from database.models import Prediction
 
 
 
@@ -39,6 +40,7 @@ class PredictionRequest(BaseModel):
 
     oldbalance_dest: float = Field(..., example=100000, ge=0)
     newbalance_dest: float = Field(..., example=1900000, ge=0)
+    email: Optional[str] = None 
 
 
 
@@ -50,6 +52,7 @@ class PredictionResponse(BaseModel):
     risk_level: str
     model_version: str
     feature_version: str
+    transaction_id: Optional[str] = None
     user_email: Optional[str] = None
 
 
@@ -57,56 +60,62 @@ class PredictionResponse(BaseModel):
 
 @router.post("", response_model=PredictionResponse)
 async def run_prediction(payload: PredictionRequest):
+    db = SessionLocal()
     try:
-        # result = predict(payload.model_dump(exclude={"user_email"}))
+        # Convert payload to dict
         tx_data = payload.model_dump()
 
-    # Ensure transaction_id exists
-        tx_data["transaction_id"] = (
-        tx_data.get("transaction_id") or str(uuid.uuid4())
-        )
+        #  Ensure SINGLE transaction_id for entire flow
+        transaction_id = tx_data.get("transaction_id") or str(uuid.uuid4())
+        tx_data["transaction_id"] = transaction_id
 
+        # ML inference
         result = predict(tx_data)
-
         risk = result["risk_level"]
 
-        # Default response
-        response = {
+        #  Map risk → UI decision
+        if risk == "CHALLENGE":
+            decision = "OTP_REQUIRED"
+        elif risk == "BLOCK":
+            decision = "BLOCK"
+        else:
+            decision = "ALLOW"
+
+        #  SAVE prediction (CRITICAL)
+        prediction_record = Prediction(
+            transaction_id=transaction_id,
+            fraud_probability=result["fraud_probability"],
+            decision=decision,
+            model_version=result["model_version"],
+        )
+        db.add(prediction_record)
+        db.commit()
+
+        #  OTP only when required
+        if decision == "OTP_REQUIRED":
+            if not payload.email:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Email is required for OTP verification"
+                )
+
+            create_otp(transaction_id, payload.email, db)
+
+        #  Unified response for frontend
+        return {
+            "decision": decision,
             "prediction": result["prediction"],
             "fraud_probability": result["fraud_probability"],
             "risk_level": risk,
             "model_version": result["model_version"],
             "feature_version": result["feature_version"],
-            "user_email": SMTP_USER,
+            "transaction_id": transaction_id,
+            "user_email": payload.email,
         }
 
-        # ---------- DECISION LOGIC ----------
-        if risk == "CHALLENGE":
-            transaction_id = str(uuid.uuid4())
-            db = SessionLocal()
-            try:
-                create_otp(transaction_id, db)
-            finally:
-                db.close()
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=str(e))
 
-            return {
-                "decision": "OTP_REQUIRED",
-                "transaction_id": transaction_id,
-                **response
-            }
-
-        if risk == "BLOCK":
-            return {
-                "decision": "BLOCK",
-                **response
-            }
-
-        return {
-            "decision": "ALLOW",
-            **response
-        }
-
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
-    except Exception:
-        raise HTTPException(status_code=500, detail="Prediction failed")
+    finally:
+        db.close()

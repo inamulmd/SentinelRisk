@@ -1,5 +1,7 @@
 from fastapi import FastAPI
 from api.routes import predict,otp
+from api.routes import dashboard
+
 from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(title="SentinelRisk API")
@@ -20,5 +22,6 @@ app.add_middleware(
 
 app.include_router(predict.router)
 app.include_router(otp.router) 
+app.include_router(dashboard.router)
 #uvicorn api.main:app --reload
 

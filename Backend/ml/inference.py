@@ -11,14 +11,35 @@ from database.models import ModelRegistry
 from feature_store.feature_logic import compute_transaction_features
 
 def adjust_probability(prob, features):
-     if features["is_cash_out"] == 1 and features["is_transfer"] == 1:
-        prob = max(prob, 0.01)  # bump into CHALLENGE zone
-     return prob
+    """
+    Business-rule based probability adjustment
+    Used ONLY to push borderline cases into OTP (CHALLENGE)
+    """
+
+    # CASH_OUT with noticeable balance drain → OTP candidate
+    if (
+        features["is_cash_out"] == 1
+        and prob >= 0.004
+        and prob < 0.05
+    ):
+        return max(prob, 0.01)   # force CHALLENGE
+
+    # TRANSFER with large movement → OTP candidate
+    if (
+        features["is_transfer"] == 1
+        and abs(features["balance_delta_orig"]) >= 30000
+        and prob >= 0.003
+        and prob < 0.05
+    ):
+        return max(prob, 0.01)
+
+    return prob
+
 
 def risk_level(prob: float) -> str:
     if prob >= 0.015:
         return "BLOCK"
-    elif prob >= 0.008:
+    elif prob >= 0.005:
         return "CHALLENGE"
     elif prob >= 0.003:
         return "REVIEW"

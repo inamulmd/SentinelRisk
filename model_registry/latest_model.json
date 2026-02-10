@@ -1,7 +1,0 @@
-{
-  "model_name": "xgboost",
-  "feature_version": "v1",
-  "metrics": {
-    "roc_auc": 1.0
-  }
-}

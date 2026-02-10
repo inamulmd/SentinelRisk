@@ -17,7 +17,7 @@ def generate_otp() -> str:
 
 
 # ---------- CREATE OTP ----------
-def create_otp(transaction_id: str, db: Session) -> None:
+def create_otp(transaction_id: str, email:str, db: Session) -> None:
     otp = generate_otp()
 
     record = OTPChallenge(
@@ -35,7 +35,7 @@ def create_otp(transaction_id: str, db: Session) -> None:
         db.rollback()
         raise
 
-    send_otp_email(SMTP_USER, otp)
+    send_otp_email(email, otp)
 
     logger.info(f"OTP generated for transaction {transaction_id}")
 
