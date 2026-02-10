@@ -32,7 +32,7 @@ function AppLayout() {
           />
           <div className="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center font-bold">
             <img 
-            src="src\layout\icons\risk.png" 
+            src="frontend\src\layout\icons\risk.png" 
             alt="SentinelRisk Logo" 
             className="w-12 h-9 rounded-full aspect-square object-cover border border-gray-200"
           />
