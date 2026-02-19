@@ -82,11 +82,11 @@ Render (Backend)
 
 You can access the complete project documentation here:
 
-📘 Project Report (PDF):
-👉 View Report
+ ### Project Report (PDF):
+👉 [View Report](https://drive.google.com/drive/folders/1jAmj1ADtCqqcBmOFlNxxq2T6mCTP1X8J?usp=sharing)
 
-📊 Project Presentation (PPT/PDF):
-👉 View Presentation
+### Project Presentation (PPT/PDF):
+👉 [View Presentation](https://drive.google.com/drive/folders/15N6EyvFKlkbdP1fJtIBtb3nqG2_-u8Ew?usp=sharing)
 
 ## Team Members
 
