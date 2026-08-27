@@ -82,19 +82,7 @@ Render (Backend)
 
 You can access the complete project documentation here:
 
- ### Project Report (PDF):
-👉 [View Report](https://drive.google.com/drive/folders/1jAmj1ADtCqqcBmOFlNxxq2T6mCTP1X8J?usp=sharing)
 
-### Project Presentation (PPT/PDF):
-👉 [View Presentation](https://drive.google.com/drive/folders/15N6EyvFKlkbdP1fJtIBtb3nqG2_-u8Ew?usp=sharing)
-
-## Team Members
-
-Md Inamul Haque (IT Branch) – ML Model & Backend Development
-
-Md Rizwn (ECE) – API Testing & Validation
-
-Kriti Kumari Saha (AIEIE) – Frontend Assistance & Documentation
 
 🚀 How to Run Locally
 Backend
@@ -107,7 +95,6 @@ npm run dev
 
 ## Future Improvements
 
-Database integration (PostgreSQL / MongoDB)
 
 Real-time streaming fraud detection
 
