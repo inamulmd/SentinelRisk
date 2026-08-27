@@ -2,6 +2,7 @@
 ## AI-Powered Transaction Risk & Fraud Detection System
 
 SentinelRisk is a full-stack AI-based web application designed to detect fraudulent and high-risk financial transactions in real-time. The system integrates Machine Learning with modern web technologies and cloud deployment.
+  Project Link : [https://sentinel-risk.vercel.app/]
 
 ## Project Overview
 
